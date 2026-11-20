@@ -1,10 +1,11 @@
 #include "stats.h"
 #include <stdio.h>
 
+//on va remplir le tableau avec des liste chainée 
 
-void creer_tab (Accident tab[Annee]){
+void initialiser_tab (Accident tab[ANNEE]) {
 
-    for (int i = 0; i < Annee; i++){
+    for (int i = 0; i < ANNEE; i++){
         tab[i].nb_accident = 0;
         tab[i].severite.indemme = 0;
         tab[i].severite.tues = 0;
