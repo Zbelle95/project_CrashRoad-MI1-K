@@ -16,3 +16,5 @@ void initialiser_tab (Accident tab[ANNEE]) {
 
 
 
+
+
