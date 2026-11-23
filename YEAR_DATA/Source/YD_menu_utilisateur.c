@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "menu_utilisateur.h"
+#include "YD_menu_utilisateur.h"
 
 void display(Accident tab[ANNEE]) {
     int annee = 0;
@@ -9,7 +9,7 @@ void display(Accident tab[ANNEE]) {
         printf("Entrez une annee (%d - %d) : ", ANNEE_DEBUT, ANNEE_DEBUT + ANNEE - 1);
 
         if (scanf("%d", &annee) != 1) {
-            printf("Erreur : veuillez entrer un nombre valide.\n");
+            printf("Erreur : veuillez entrer une année valide.\n");
             while (getchar() != '\n'); // Vide le tampon clavier pour eviter une boucle infinie
         } else if (annee < ANNEE_DEBUT || annee >= ANNEE_DEBUT + ANNEE) {
             printf("Erreur : l'annee %d doit etre comprise entre %d et %d.\n",

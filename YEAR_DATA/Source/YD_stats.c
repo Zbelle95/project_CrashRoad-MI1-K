@@ -1,4 +1,4 @@
-#include "stats.h"
+#include "YD_stats.h"
 #include <stdio.h>
 
 //on va remplir le tableau avec des liste chainée 

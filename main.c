@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <string.h>
-#include "stats.h"
-#include "lecture_csv.h"
-#include "menu_utilisateur.h"
+#include "YD_stats.h"
+#include "YD_lecture_csv.h"
+#include "YD_menu_utilisateur.h"
 
 int main(int argc, char *argv[]) {
     if (argc != 3) {

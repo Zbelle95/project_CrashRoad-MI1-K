@@ -1,5 +1,5 @@
-#ifndef STATS_H
-#define STATS_H
+#ifndef YD_STATS_H
+#define YD_STATS_H
 
 #define ANNEE 20
 #define ANNEE_DEBUT 2005

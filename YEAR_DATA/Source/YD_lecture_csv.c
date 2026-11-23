@@ -1,5 +1,5 @@
-#include "lecture_csv.h"
-#include "stats.h"
+#include "YD_lecture_csv.h"
+#include "YD_stats.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -14,11 +14,11 @@ void lecture_doc(Accident tab[ANNEE], char *nom_fichier){
     }
 
 
-    char ligne[256];
+    char ligne[LIGNE];
     fgets(ligne, sizeof(ligne), fichier); // Lire la première ligne (en-tête) et l'ignorer
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
         int annee, ID, severite;
-        if (sscanf(ligne, "%d;%d;%*[^;];%*d;%*d;%d", &annee, &ID, &severite) == 3) {
+        if (sscanf(ligne, "%d;%d;%*d;%*d;%*d;%d", &annee, &ID, &severite) == 3) {
             if (annee >= ANNEE_DEBUT && annee < ANNEE_DEBUT + ANNEE) {
                 int index = annee - ANNEE_DEBUT;
                 if(tab[index].nb_accident < ID){
