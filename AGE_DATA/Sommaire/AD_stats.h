@@ -20,6 +20,9 @@ typedef struct age_data {
     struct age_data *suivant;
 } AgeData;
 
+int calculerAge (int annee_accident, int annee_naissance);
+void enregistrer_victime_age(AgeData **tete, int age, int genre, int place);
+void liberer_liste_age(AgeData *tete);
 
     
 #endif
