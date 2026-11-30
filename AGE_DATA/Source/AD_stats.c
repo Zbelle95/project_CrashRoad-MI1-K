@@ -63,7 +63,7 @@ int calculerAge (int annee_accident, int annee_naissance) {
 
 void enregistrer_victime_age (AgeData **tete, int age, int genre, int place) {
 
-    if (age < 0 || age > 100) {
+    if (age < 0 || age > 130) {
         exit(1);
     }
 
@@ -104,3 +104,27 @@ void liberer_liste_age(AgeData *tete) {
         free(a_supprimer);
     }
 }
+
+
+//Affiche la pyramide des ages par GENRE filtre_genre : 0 = Tous (pyramide double H/F), 1 = Hommes, 2 = Femmes 
+
+void calculer_pct_genre(AgeData *tete, int filtre_genre) {
+    int total_h = 0;
+    int total_f = 0;
+
+    // Calcul des totaux sur toute la liste 
+    for (AgeData *c = tete; c != NULL; c = c->suivant) {
+        total_h += c->genre.homme;
+        total_f += c->genre.femme;
+    }
+
+    int total_global = total_h + total_f;
+    if ((filtre_genre == 0 && total_global == 0) ||
+        (filtre_genre == 1 && total_h == 0) ||
+        (filtre_genre == 2 && total_f == 0)) {
+        printf("Aucune donnee disponible pour ce filtre.\n");
+        return;
+    }
+    if(filtre_genre == 0){
+      
+    }
