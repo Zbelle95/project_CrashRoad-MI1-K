@@ -13,11 +13,15 @@ AgeData *creer_chainon_age (int age) {
     }
 
     nouveau->age = age;
-    nouveau->genre.femme = 0;
-    nouveau->genre.homme = 0;
-    nouveau->place.conducteur = 0;
-    nouveau->place.passager = 0;
-    nouveau->place.pietons = 0;
+
+    nouveau->genre.femme.conducteur = 0;
+    nouveau->genre.femme.passager = 0;
+    nouveau->genre.femme.pietons = 0;
+
+    nouveau->genre.homme.conducteur = 0;
+    nouveau->genre.homme.passager = 0;
+    nouveau->genre.homme.pietons = 0;
+
     nouveau->suivant = NULL;
 
     return nouveau;
@@ -69,34 +73,41 @@ void enregistrer_victime_age (AgeData **liste_age, int age, int genre, int place
 
     AgeData *maillon = obtenir_ou_creer_chainon(liste_age, age);
 
-    switch (genre) {
-        case 1:
-            maillon->genre.homme++;
-            break;
-        case 2:
-            maillon->genre.femme++;
-            break;
-        default:
-            break;
-    }
-
-    switch (place) {
-        case 1:
-            maillon->place.conducteur++;
-            break;
-        case 2:
-            maillon->place.passager++;
-            break;
-        case 3:
-            maillon->place.pietons++;
-            break;
-        default:
-            break;
+    if (genre == 1) {
+        switch (place) {
+            case 1:
+                maillon->genre.homme.conducteur++;
+                break;
+            case 2:
+                maillon->genre.homme.passager++;
+                break;
+            case 3:
+                maillon->genre.homme.pietons++;
+                break;
+            default:
+                break;
+        }
+    } 
+    
+    else if (genre == 2) {
+        switch (place) {
+            case 1:
+                maillon->genre.femme.conducteur++;
+                break;
+            case 2:
+                maillon->genre.femme.passager++;
+                break;
+            case 3:
+                maillon->genre.femme.pietons++;
+                break;
+            default:
+                break;
+        }
     }
 }
 
 
-void liberer_liste_age(AgeData *liste_age) {
+void liberer_liste_age (AgeData *liste_age) {
 
     while (liste_age != NULL) {
         AgeData *a_supprimer = liste_age;
@@ -107,87 +118,63 @@ void liberer_liste_age(AgeData *liste_age) {
 
 
  
-void calculer_totaux_genre (AgeData *liste_age, int* total_h, int* total_f) {
+//compte les victimes dans une structure place 
+int compter_dans_place (Place p, int filtre_place) {
 
-    *total_h = 0;
-    *total_f = 0;
-
-    // Calcul des totaux des genres sur toute la liste 
-    for (AgeData *c = liste_age; c != NULL; c = c->suivant) {
-        *total_h += c->genre.homme;
-        *total_f += c->genre.femme;
+    if (filtre_place == 0) {
+        return p.conducteur + p.passager + p.pietons;
     }
+
+    if (filtre_place == 1) {
+        return p.conducteur;
+    }
+
+    if (filtre_place == 2) {
+        return p.passager;
+    }
+
+    if (filtre_place == 3) {
+        return p.pietons;
+    }
+    return 0;
 }
 
-    // Parcourt toute la liste pour compter le total de conducteurs passagers pietons 
-void calculer_totaux_place (AgeData *liste_age, int *total_cond, int *total_pass, int *total_piet) {
+//Compte les victimes d'un maillon selon les deux filtres genre et place
+int compter_victimes (AgeData *maillon, int filtre_genre, int filtre_place) {
 
-    *total_cond = 0;
-    *total_pass = 0;
-    *total_piet = 0;
-
-    for (AgeData *c = liste_age; c != NULL; c = c->suivant) {
-        *total_cond += c->place.conducteur;
-        *total_pass += c->place.passager;
-        *total_piet += c->place.pietons;
+    if (filtre_genre == 0) {
+        return compter_dans_place(maillon->genre.homme, filtre_place) +
+           compter_dans_place(maillon->genre.femme, filtre_place);
     }
+    
+    if (filtre_genre == 1) {
+        return compter_dans_place(maillon->genre.homme, filtre_place);
+    }
+
+    if (filtre_genre == 2) {
+        return compter_dans_place(maillon->genre.femme, filtre_place);
+    }
+    return 0;
 }
 
-//Calcule du pourcentage
-float calculer_pourcentage(int valeur, int total) {
+//Calcule le total sur toute la liste pour une combinaison de filtre
+int calculer_total_filtre (AgeData *liste_age, int filtre_genre, int filtre_place) {
+
+    int total = 0;
+
+    for (AgeData *c = liste_age; c != NULL; c = c->suivant) {
+        total += compter_victimes(c, filtre_genre, filtre_place);
+    }
+
+    return total;
+}
+
+//Calcul du pourcentage en float
+float calculer_pourcentage (int valeur, int total) {
 
     if (total <= 0) {
         return 0;
     }
-    return ((float)valeur * 100.0f) / (float)total;
-}
 
-// Calcule les pourcentages Homme/Femme d'un maillon selon le filtre choisi 
-// filtre_genre : 0 = Tous (pyramide double), 1 = Hommes, 2 = Femmes 
-void calculer_pct_genre (AgeData *maillon, int total_h, int total_f, int filtre_genre, float *pct_h, float *pct_f) {
-
-    *pct_h = 0;
-    *pct_f = 0;
-
-    if (filtre_genre == 0) {
-        int total_global = total_h + total_f;
-        *pct_h = calculer_pourcentage(maillon->genre.homme, total_global);
-        *pct_f = calculer_pourcentage(maillon->genre.femme, total_global);
-    } 
-
-    else if (filtre_genre == 1) {
-        *pct_h = calculer_pourcentage(maillon->genre.homme, total_h);
-    } 
-
-    else if (filtre_genre == 2) {
-        *pct_f = calculer_pourcentage(maillon->genre.femme, total_f);
-    }
-}
-
-// Calcule les pourcentages par type d'usager 
-// filtre_place : 0 = Tous, 1 = Conducteurs, 2 = Passagers, 3 = Pietons
-void calculer_pct_place (AgeData *maillon, int total_cond, int total_pass, int total_piet, int filtre_place, float *pct_cond, float *pct_pass, float *pct_piet) {
-    
-    *pct_cond = 0;
-    *pct_pass = 0;
-    *pct_piet = 0;
-
-    if (filtre_place == 0) {
-        int total_global = total_cond + total_pass + total_piet;
-        *pct_cond = calculer_pourcentage(maillon->place.conducteur, total_global);
-        *pct_pass = calculer_pourcentage(maillon->place.passager, total_global);
-        *pct_piet = calculer_pourcentage(maillon->place.pietons, total_global);
-    } 
-    
-    else if (filtre_place == 1) {
-        *pct_cond = calculer_pourcentage(maillon->place.conducteur, total_cond);
-    } 
-    
-    else if (filtre_place == 2) {
-        *pct_pass = calculer_pourcentage(maillon->place.passager, total_pass);
-    } 
-    
-    else if (filtre_place == 3) {
-        *pct_piet = calculer_pourcentage(maillon->place.pietons, total_piet);
-    }
+    return ((float)valeur * 100) / (float)total;
 }
