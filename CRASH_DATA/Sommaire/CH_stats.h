@@ -3,26 +3,30 @@
 
 #include "YD_stats.h"
 #include "AD_stats.h"
+#define LIGNE_CHMAX 256
 
 
-typedef struct {
+typedef struct nom {
     Place type;
     Genre genre;
     int age;
     Severite gravite;
-    Victime *suivant;
+    struct nom *suivant;
 } Victime;
 
-typedef struct {
+typedef struct nom {
     int vehicule_ID;
     int trajet;
     Victime victime;
+    struct nom *suivant;
 } Vehicule;
 
-typedef struct {
+typedef struct nom{
     int IDdate;
     int equilibre;
     Vehicule vehicule;
+    struct nom *fg;
+    struct nom *fd;
 } Accident;
 
 
