@@ -8,65 +8,123 @@ int cleAVL(int annee_accident, int accident_ID) {
 }
 
 
-Vehicule* creer_vehicule (int vehicule_ID,int trajet) {
+// Cree le maillon d'une victime
+Victime *creer_victime (int place, int genre, int age, int gravite) {
+    
+    Victime *nouvelle = malloc(sizeof(Victime));
 
-    Vehicule* voiture = malloc(sizeof(Vehicule));
-
-    if (voiture == NULL) {
-        printf("Erreur d'allocation mémoire pour une nouvelle victime.\n");
+    if (nouvelle == NULL) {
+        printf("Erreur d'allocation memoire pour une victime.\n");
         exit(1);
     }
 
-    voiture->trajet = trajet;
-    voiture->vehicule_ID = vehicule_ID;
+    nouvelle->type = place;
+    nouvelle->genre = genre;
+    nouvelle->age = age;
+    nouvelle->gravite = gravite;
+    nouvelle->suivant = NULL;
 
+    return nouvelle;
+}
 
+// Cree un maillon vehicule
+Vehicule *creer_vehicule (char *vehicule_ID, int trajet) {
 
-    switch ()
-    {
-    case 
-        break;
-    
-    default:
-        break;
+    Vehicule *voiture = malloc(sizeof(Vehicule));
+
+    if (voiture == NULL) {
+        printf("Erreur d'allocation memoire pour un vehicule.\n");
+        exit(1);
     }
-    
+
+    strcpy(voiture->vehicule_ID, vehicule_ID);
+    voiture->trajet = trajet;
+    voiture->victime = NULL;
+    voiture->suivant = NULL;
+
     return voiture;
 }
 
+// Cree un noeud accident pour l'AVL
+Accident_AVL *creer_accident(int cle) {
 
-
-
-
-Accident* creer_accident(int annee_accident, int accident_ID, int equilibre) {
-    Accident *nouvel_accident = (Accident *)malloc(sizeof(Accident));
+    Accident_AVL *nouvel_accident = malloc(sizeof(Accident_AVL));
+    
     if (nouvel_accident == NULL) {
-        printf("Erreur d'allocation mémoire pour un nouvel accident(AVL).\n");
-        exit(EXIT_FAILURE);
+        printf("Erreur d'allocation memoire pour un accident.\n");
+        exit(1);
     }
-    nouvel_accident->IDdate = cleAVL(annee_accident, accident_ID);
-    nouvel_accident->equilibre = equilibre;
-    nouvel_accident->vehicule.suivant = NULL;
+
+    nouvel_accident->IDdate = cle;
+    nouvel_accident->equilibre = 0;
+    nouvel_accident->vehicules = NULL;
     nouvel_accident->fg = NULL;
     nouvel_accident->fd = NULL;
+
     return nouvel_accident;
 }
 
-Accident* inserer_accident(Accident *racine, int annee_accident, int accident_ID, int equilibre) {
-    if (racine == NULL) {
-        return creer_accident(annee_accident, accident_ID, equilibre);
+// Recherche un accident dans l'AVL a partir de sa cle
+Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, int cle) {
+    
+    if (arbre_accidents == NULL) {
+        return NULL;
+    }
+    else if (cle == arbre_accidents->IDdate) {
+        return arbre_accidents;
+    }
+    else if (cle < arbre_accidents->IDdate) {
+        return rechercher_accident(arbre_accidents->fg, cle);
+    }
+    else if (cle > arbre_accidents->IDdate) {
+        return rechercher_accident(arbre_accidents->fd, cle);
+    }
+}
+
+// Cherche un vehicule dans l'accident ou l'ajoute a la fin de la liste
+Vehicule *obtenir_ou_creer_vehicule (Accident_AVL *accident, char *vehicule_ID, int trajet) {
+    
+    Vehicule *courant = accident->vehicules;
+    Vehicule *precedent = NULL;
+
+    while (courant != NULL) {
+
+        if (strcmp(courant->vehicule_ID, vehicule_ID) == 0) {
+            return courant;
+        }
+
+        precedent = courant;
+        courant = courant->suivant;
     }
 
-    int cle = cleAVL(annee_accident, accident_ID);
+    Vehicule *nouveau = creer_vehicule(vehicule_ID, trajet);
 
-    if (cle < racine->IDdate) {
-        racine->fg = inserer_accident(racine->fg, annee_accident, accident_ID, equilibre);
-    } else if (cle > racine->IDdate) {
-        racine->fd = inserer_accident(racine->fd, annee_accident, accident_ID, equilibre);
-    } else {
-        // L'accident existe déjà dans l'arbre AVL
-        printf("L'accident avec l'ID %d existe déjà dans l'arbre AVL.\n", cle);
+    if (precedent == NULL) {
+        accident->vehicules = nouveau;
+    } 
+    else {
+        precedent->suivant = nouveau;
     }
 
-    return racine;
+    return nouveau;
+}
+
+// Ajoute une victime a la fin de la liste des victimes du vehicule
+void ajouter_victime (Vehicule *voiture, int place, int genre, int age, int gravite) {
+    
+    Victime *nouvelle = creer_victime(place, genre, age, gravite);
+
+    if (voiture->victime == NULL) {
+        voiture->victime = nouvelle;
+    } 
+    else {
+
+        Victime *courant = voiture->victime;
+
+        while (courant->suivant != NULL) {
+            courant = courant->suivant;
+        }
+        
+        courant->suivant = nouvelle;
+    }
 }

@@ -3,6 +3,6 @@
 
 #include "CH_stats.h"
 
-void lecture_doc_ch (Accident *Avl, char *nom_fichier);
+Accident_AVL *lecture_doc_ch(char *nom_fichier);
 
 #endif

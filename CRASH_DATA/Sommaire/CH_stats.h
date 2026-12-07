@@ -1,34 +1,33 @@
 #ifndef CH_STATS_H
 #define CH_STATS_H
 
-#include "YD_stats.h"
-#include "AD_stats.h"
 #define LIGNE_CHMAX 256
 
 
-typedef struct nom {
-    Place type;
-    Genre genre;
+typedef struct victime {
+    int type; // 1 = conducteur, 2 = passager, 3 = pieton
+    int genre; // 1 = homme, 2 = femme
     int age;
-    Severite gravite;
-    struct nom *suivant;
+    int gravite; //1 = indemne, 2 = tue, 3 = blesse grave, 4 = blesse leger
+    struct victime *suivant;
 } Victime;
 
-typedef struct nom {
-    int vehicule_ID;
+typedef struct vehicule {
+    char vehicule_ID[50]; //obliger de mettre un char desfois ya des A01
     int trajet;
-    Victime victime;
-    struct nom *suivant;
+    Victime *victime;
+    struct vehicule *suivant;
 } Vehicule;
 
-typedef struct nom{
+typedef struct accident_avl {
     int IDdate;
     int equilibre;
-    Vehicule vehicule;
-    struct nom *fg;
-    struct nom *fd;
-} Accident;
+    Vehicule *vehicules;
+    struct accident_avl *fg;
+    struct accident_avl *fd;
+} Accident_AVL;
 
 
+Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, int accident_ID, char *vehicule_ID, int trajet, int age, int genre, int place, int gravite);
 
 #endif

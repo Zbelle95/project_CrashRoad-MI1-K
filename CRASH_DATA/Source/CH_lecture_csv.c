@@ -1,27 +1,37 @@
 #include "CH_lecture_csv.h"
 #include "CH_stats.h"
+#include "AD_stats.h"
 #include <stdio.h>
 #include <stdlib.h>
 
+Accident_AVL *lecture_doc_ch(char *nom_fichier) {
 
-void lecture_doc_ch (Accident *Avl, char *nom_fichier) {
     FILE *fichier = fopen(nom_fichier, "r");
+
     if (fichier == NULL) {
         printf("Erreur lors de l'ouverture du fichier (crash DATA) %s\n", nom_fichier);
-        return;
+        return NULL;
     }
 
-    char ligne[LIGNE_CHMAX];
+    Accident_AVL *arbre_accidents = NULL;
 
-    int annee_accident,accident_ID, vehicule_ID, place, gravite, genre, annee_naissance, trajet;
-    fgets(ligne, sizeof(ligne), fichier); // Lire la première ligne (en-tête) et l'ignorer
+    char ligne[LIGNE_CHMAX];
+    int annee_accident, accident_ID, place, gravite, genre, annee_naissance, trajet;
+    char vehicule_ID[50];
+
+    fgets(ligne, sizeof(ligne), fichier); // Lire la premiere ligne et l'ignorer
+
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        if (sscanf(ligne, "%d;%d;%d;%*d;%d;%d;%d;%d;%d", &annee_accident, &accident_ID, &vehicule_ID, &place, &gravite, &genre, &annee_naissance, &trajet) == 8) {
+        if (sscanf(ligne, "%d;%d;%[^;];%*d;%d;%d;%d;%d;%d",
+                   &annee_accident, &accident_ID, vehicule_ID,
+                   &place, &gravite, &genre, &annee_naissance, &trajet) == 8) {
+
             int age = calculerAge(annee_accident, annee_naissance);
-            int cle = cleAVL(annee_accident, accident_ID);
-            enregistrer_victime_CH(Avl, annee_accident, vehicule_ID, trajet, age, genre, place, gravite);
+            arbre_accidents = enregistrer_victime_CH(arbre_accidents, annee_accident, accident_ID, vehicule_ID, trajet, age, genre, place, gravite);
         }
     }
 
     fclose(fichier);
+    
+    return arbre_accidents;
 }
