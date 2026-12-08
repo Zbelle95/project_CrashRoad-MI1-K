@@ -6,6 +6,9 @@
 #include "AD_stats.h"
 #include "AD_lecture_csv.h"
 #include "AD_menu_utilisateur.h"
+#include "CH_stats.h"
+#include "CH_lecture_csv.h"
+#include "CH_menu_utilisateur.h"
 
 int main(int argc, char *argv[]) {
     if (argc != 3) {
@@ -23,8 +26,14 @@ int main(int argc, char *argv[]) {
         lecture_doc_age(&liste_age, argv[2]);
         menu_age_data(liste_age);
         liberer_liste_age(liste_age);
+    } else if (strcmp(argv[1], "CRASH_DATA") == 0) {
+        Accident_AVL *arbre_accidents = lecture_doc_ch(argv[2]);
+        if (arbre_accidents != NULL) {
+            menu_utilisateur_CH(arbre_accidents);
+            liberer_avl(arbre_accidents);
+        }
     } else {
-        printf("Erreur : mode '%s' inconnu (modes : YEAR_DATA, AGE_DATA).\n", argv[1]);
+        printf("Erreur : mode '%s' inconnu (modes : YEAR_DATA, AGE_DATA, CRASH_DATA).\n", argv[1]);
         return 1;
     }
 

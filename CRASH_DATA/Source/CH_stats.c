@@ -1,10 +1,12 @@
 #include "CH_stats.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include "AD_stats.h"
+#include <stdlib.h>
+#include <string.h>
 
-int cleAVL(int annee_accident, int accident_ID) {
-    return (annee_accident * 100000000) + accident_ID;
+
+ long cleAVL(int annee_accident, long accident_ID) {
+    return ((long)annee_accident * 100000000) + accident_ID;
 }
 
 
@@ -46,7 +48,7 @@ Vehicule *creer_vehicule (char *vehicule_ID, int trajet) {
 }
 
 // Cree un noeud accident pour l'AVL
-Accident_AVL *creer_accident(int cle) {
+Accident_AVL *creer_accident(long cle) {
 
     Accident_AVL *nouvel_accident = malloc(sizeof(Accident_AVL));
     
@@ -65,7 +67,7 @@ Accident_AVL *creer_accident(int cle) {
 }
 
 // Recherche un accident dans l'AVL a partir de sa cle
-Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, int cle) {
+Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, long cle) {
     
     if (arbre_accidents == NULL) {
         return NULL;
@@ -76,7 +78,7 @@ Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, int cle) {
     else if (cle < arbre_accidents->IDdate) {
         return rechercher_accident(arbre_accidents->fg, cle);
     }
-    else if (cle > arbre_accidents->IDdate) {
+    else {
         return rechercher_accident(arbre_accidents->fd, cle);
     }
 }
@@ -127,4 +129,146 @@ void ajouter_victime (Vehicule *voiture, int place, int genre, int age, int grav
         
         courant->suivant = nouvelle;
     }
+}
+
+int min(int a, int b) {
+    if (a < b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+int max(int a, int b) {
+    if (a > b) {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+Accident_AVL *rotation_gauche(Accident_AVL *racine) {
+    Accident_AVL *pivot = racine->fd;
+    racine->fd = pivot->fg;
+    pivot->fg = racine;
+
+    // Mettre à jour les équilibres
+    int equilibre_racine = racine->equilibre;
+    int equilibre_pivot = pivot->equilibre;
+    racine->equilibre = equilibre_racine - 1 - max(equilibre_pivot, 0);
+    pivot->equilibre = equilibre_pivot - 1 + min(racine->equilibre, 0);
+
+    return pivot;
+}
+
+Accident_AVL *rotation_droite(Accident_AVL *racine) {
+    Accident_AVL *pivot = racine->fg;
+    racine->fg = pivot->fd;
+    pivot->fd = racine;
+
+    // Mettre à jour les équilibres
+    int equilibre_racine = racine->equilibre;
+    int equilibre_pivot = pivot->equilibre;
+    racine->equilibre = equilibre_racine + 1 - min(equilibre_pivot, 0);
+    pivot->equilibre = equilibre_pivot + 1 + max(racine->equilibre, 0);
+
+    return pivot;
+}
+
+ Accident_AVL *reequilibrer(Accident_AVL *racine) {
+    if (racine->equilibre > 1) {
+        if (racine->fd->equilibre < 0) {
+            racine->fd = rotation_droite(racine->fd);
+        }
+        return rotation_gauche(racine);
+    } else if (racine->equilibre < -1) {
+        if (racine->fg->equilibre > 0) {
+            racine->fg = rotation_gauche(racine->fg);
+        }
+        return rotation_droite(racine);
+    }
+    return racine;
+}
+
+Accident_AVL *inserer_accident(Accident_AVL *racine, long cle, int *h) {
+    if (racine == NULL) {
+        *h = 1;
+        return creer_accident(cle);
+    }
+
+    if (cle < racine->IDdate) {
+        racine->fg = inserer_accident(racine->fg, cle, h);
+        if (*h == 1) {
+            racine->equilibre--;
+            if (racine->equilibre == 0) {
+                *h = 0;
+            } else if (racine->equilibre == -2) {
+                racine = reequilibrer(racine);
+                *h = 0;
+            }
+        }
+    } else if (cle > racine->IDdate) {
+        racine->fd = inserer_accident(racine->fd, cle, h);
+        if (*h == 1) {
+            racine->equilibre++;
+            if (racine->equilibre == 0) {
+                *h = 0;
+            } else if (racine->equilibre == 2) {
+                racine = reequilibrer(racine);
+                *h = 0;
+            }
+        }
+    } else {
+        *h = 0; // L'accident existe déjà, la hauteur ne change pas
+    }
+
+    return racine;
+}
+
+
+Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, long accident_ID, char *vehicule_ID, int trajet, int age, int genre, int place, int gravite) {
+    long cle = cleAVL(annee_accident, accident_ID);
+    Accident_AVL *accident = rechercher_accident(arbre_accidents, cle);
+
+    if (accident == NULL) {
+        int h = 0;
+        arbre_accidents = inserer_accident(arbre_accidents, cle, &h);
+        accident = rechercher_accident(arbre_accidents, cle);
+    }
+
+    Vehicule *voiture = obtenir_ou_creer_vehicule(accident, vehicule_ID, trajet);
+    ajouter_victime(voiture, place, genre, age, gravite);
+
+    return arbre_accidents;
+}
+
+void liberer_avl(Accident_AVL *racine) {
+    if (racine == NULL) {
+        return;
+    }
+
+    // 1. Libérer d'abord les sous-arbres gauche et droit
+    liberer_avl(racine->fg);
+    liberer_avl(racine->fd);
+
+    // 2. Libérer la liste des véhicules de cet accident
+    Vehicule *voiture_courante = racine->vehicules;
+    while (voiture_courante != NULL) {
+        
+        // 2a. Libérer d'abord toutes les victimes de ce véhicule
+        Victime *victime_courante = voiture_courante->victime;
+        while (victime_courante != NULL) {
+            Victime *victime_suivante = victime_courante->suivant;
+            free(victime_courante);
+            victime_courante = victime_suivante;
+        }
+
+        // 2b. Libérer ensuite le maillon véhicule
+        Vehicule *voiture_suivante = voiture_courante->suivant;
+        free(voiture_courante);
+        voiture_courante = voiture_suivante;
+    }
+
+    // 3. Libérer enfin le nœud accident lui-même
+    free(racine);
 }

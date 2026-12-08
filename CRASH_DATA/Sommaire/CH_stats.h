@@ -1,5 +1,6 @@
 #ifndef CH_STATS_H
 #define CH_STATS_H
+#include "AD_stats.h"
 
 #define LIGNE_CHMAX 256
 
@@ -20,7 +21,7 @@ typedef struct vehicule {
 } Vehicule;
 
 typedef struct accident_avl {
-    int IDdate;
+    long IDdate;
     int equilibre;
     Vehicule *vehicules;
     struct accident_avl *fg;
@@ -28,6 +29,27 @@ typedef struct accident_avl {
 } Accident_AVL;
 
 
-Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, int accident_ID, char *vehicule_ID, int trajet, int age, int genre, int place, int gravite);
+Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, long accident_ID, char *vehicule_ID, int trajet, int age, int genre, int place, int gravite);
 
+Victime *creer_victime (int place, int genre, int age, int gravite);
+
+Vehicule *creer_vehicule (char *vehicule_ID, int trajet);
+
+Accident_AVL *creer_accident(long cle);
+
+Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, long cle);
+
+Accident_AVL *inserer_accident(Accident_AVL *racine, long cle, int *h);
+
+long cleAVL(int annee_accident, long accident_ID);
+
+int max(int a, int b);
+
+int min(int a, int b);
+
+Accident_AVL *reequilibrer(Accident_AVL *racine);
+
+Vehicule *obtenir_ou_creer_vehicule (Accident_AVL *accident, char *vehicule_ID, int trajet);
+
+void liberer_avl(Accident_AVL *racine);
 #endif
