@@ -1,5 +1,5 @@
 CC = gcc
-EXEC = crashroad
+EXEC = crashTech
 
 # Récupération automatique des dossiers d'en-têtes (Sommaire) et des sources (.c)
 INC_DIRS = $(wildcard */Sommaire)

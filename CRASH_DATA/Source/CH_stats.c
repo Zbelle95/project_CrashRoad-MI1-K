@@ -247,15 +247,15 @@ void liberer_avl(Accident_AVL *racine) {
         return;
     }
 
-    // 1. Libérer d'abord les sous-arbres gauche et droit
+    //Libére d'abord les sous-arbres gauche et droit
     liberer_avl(racine->fg);
     liberer_avl(racine->fd);
 
-    // 2. Libérer la liste des véhicules de cet accident
+    //Libére la liste des véhicules de cet accident
     Vehicule *voiture_courante = racine->vehicules;
     while (voiture_courante != NULL) {
         
-        // 2a. Libérer d'abord toutes les victimes de ce véhicule
+        //Libére d'abord toutes les victimes de ce véhicule
         Victime *victime_courante = voiture_courante->victime;
         while (victime_courante != NULL) {
             Victime *victime_suivante = victime_courante->suivant;
@@ -263,12 +263,12 @@ void liberer_avl(Accident_AVL *racine) {
             victime_courante = victime_suivante;
         }
 
-        // 2b. Libérer ensuite le maillon véhicule
+        //Libére ensuite le maillon véhicule
         Vehicule *voiture_suivante = voiture_courante->suivant;
         free(voiture_courante);
         voiture_courante = voiture_suivante;
     }
 
-    // 3. Libérer enfin le nœud accident lui-même
+    //Libére enfin le nœud accident lui-même
     free(racine);
 }
