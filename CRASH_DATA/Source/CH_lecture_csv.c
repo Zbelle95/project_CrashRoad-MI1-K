@@ -17,14 +17,14 @@ Accident_AVL *lecture_doc_ch(char *nom_fichier) {
 
     char ligne[LIGNE_CHMAX];
     long accident_ID;
-    int annee_accident, place, gravite, genre, annee_naissance, trajet;
-    char vehicule_ID[50];
+    int annee_accident, place, gravite, genre, annee_naissance, trajet, vehicule_ID;
+    
 
     fgets(ligne, sizeof(ligne), fichier); // Lire la premiere ligne et l'ignorer
 
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
-        if (sscanf(ligne, "%d;%ld;%[^;];%*d;%d;%d;%d;%d;%d",
-                   &annee_accident, &accident_ID, vehicule_ID,
+        if (sscanf(ligne, "%d;%ld;%d;%*d;%d;%d;%d;%d;%d",
+                   &annee_accident, &accident_ID, &vehicule_ID,
                    &place, &gravite, &genre, &annee_naissance, &trajet) == 8) {
 
             int age = calculerAge(annee_accident, annee_naissance);

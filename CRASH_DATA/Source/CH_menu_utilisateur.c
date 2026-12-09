@@ -11,7 +11,7 @@ void afficher_details_accident(Accident_AVL *accident) {
     printf("Détails de l'accident (clé : %ld):\n", accident->IDdate);
     Vehicule *vehicule = accident->vehicules;
     while (vehicule != NULL) {
-        printf("  Véhicule ID: %s, Trajet: %d\n", vehicule->vehicule_ID, vehicule->trajet);
+        printf("  Véhicule ID: %d, Trajet: %d\n", vehicule->vehicule_ID, vehicule->trajet);
         Victime *victime = vehicule->victime;
         while (victime != NULL) {
             printf("    Victime - Type: %d, Genre: %d, Age: %d, Gravité: %d\n",

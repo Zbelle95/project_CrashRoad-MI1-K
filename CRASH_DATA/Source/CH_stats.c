@@ -30,7 +30,7 @@ Victime *creer_victime (int place, int genre, int age, int gravite) {
 }
 
 // Cree un maillon vehicule
-Vehicule *creer_vehicule (char *vehicule_ID, int trajet) {
+Vehicule *creer_vehicule (int vehicule_ID, int trajet) {
 
     Vehicule *voiture = malloc(sizeof(Vehicule));
 
@@ -39,7 +39,7 @@ Vehicule *creer_vehicule (char *vehicule_ID, int trajet) {
         exit(1);
     }
 
-    strcpy(voiture->vehicule_ID, vehicule_ID);
+    voiture->vehicule_ID = vehicule_ID;
     voiture->trajet = trajet;
     voiture->victime = NULL;
     voiture->suivant = NULL;
@@ -84,14 +84,14 @@ Accident_AVL *rechercher_accident (Accident_AVL *arbre_accidents, long cle) {
 }
 
 // Cherche un vehicule dans l'accident ou l'ajoute a la fin de la liste
-Vehicule *obtenir_ou_creer_vehicule (Accident_AVL *accident, char *vehicule_ID, int trajet) {
+Vehicule *obtenir_ou_creer_vehicule (Accident_AVL *accident, int vehicule_ID, int trajet) {
     
     Vehicule *courant = accident->vehicules;
     Vehicule *precedent = NULL;
 
     while (courant != NULL) {
 
-        if (strcmp(courant->vehicule_ID, vehicule_ID) == 0) {
+        if (courant->vehicule_ID == vehicule_ID) {
             return courant;
         }
 
@@ -226,7 +226,7 @@ Accident_AVL *inserer_accident(Accident_AVL *racine, long cle, int *h) {
 }
 
 
-Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, long accident_ID, char *vehicule_ID, int trajet, int age, int genre, int place, int gravite) {
+Accident_AVL *enregistrer_victime_CH(Accident_AVL *arbre_accidents, int annee_accident, long accident_ID, int vehicule_ID, int trajet, int age, int genre, int place, int gravite) {
     long cle = cleAVL(annee_accident, accident_ID);
     Accident_AVL *accident = rechercher_accident(arbre_accidents, cle);
 
