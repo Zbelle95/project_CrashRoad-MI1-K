@@ -105,7 +105,12 @@ void afficher_details_accident(Accident_AVL *accident) {
             afficher_type_usager(victime->type);
             printf(" | ");
             afficher_genre(victime->genre);
-            printf(" | %d ans | ", victime->age);
+            if (victime->age == -1) {
+                printf(" | Age : Non renseigne");
+            } else {
+                printf(" | Age : %d ans", victime->age);
+            }
+            printf(" | Gravite : ");
             afficher_gravite(victime->gravite);
             printf("\n");
 
