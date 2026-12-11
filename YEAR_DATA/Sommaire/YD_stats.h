@@ -10,6 +10,7 @@ typedef struct{
     int tues;
     int blesses_graves;
     int blesses_legers;
+    int inconnu;
 }Severite; //compteur par niveau de gravité
 
 

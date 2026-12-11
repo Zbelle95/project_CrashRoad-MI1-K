@@ -11,6 +11,7 @@ void initialiser_tab (Accident tab[ANNEE]) {
         tab[i].severite.tues = 0;
         tab[i].severite.blesses_graves = 0;
         tab[i].severite.blesses_legers = 0;
+        tab[i].severite.inconnu = 0;
     }
 }
 

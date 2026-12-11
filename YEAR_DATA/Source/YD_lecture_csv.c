@@ -23,7 +23,7 @@ void lecture_doc(Accident tab[ANNEE], char *nom_fichier){
                 int index = annee - ANNEE_DEBUT;
                 if(tab[index].nb_accident < ID){
                     tab[index].nb_accident = ID;
-                }
+                } // Met à jour le nombre d'accidents si l'ID est plus grand que le précédent
                 switch (severite) {
                     case 1:
                         tab[index].severite.indemme++;
@@ -38,7 +38,7 @@ void lecture_doc(Accident tab[ANNEE], char *nom_fichier){
                         tab[index].severite.blesses_legers++;
                         break;
                     default:
-                        printf("Gravité inconnue pour l'année %d et l'ID %d.\n", annee, ID);
+                        tab[index].severite.inconnu++;
                         break;
                 }
             } else {
@@ -49,4 +49,5 @@ void lecture_doc(Accident tab[ANNEE], char *nom_fichier){
         }
 
 }
+fclose(fichier);
 }

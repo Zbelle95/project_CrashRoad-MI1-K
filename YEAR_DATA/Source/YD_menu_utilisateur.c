@@ -21,11 +21,12 @@ void display(Accident tab[ANNEE]) {
 
     int index = annee - ANNEE_DEBUT;
 
-    printf("Annee %d : %d accidents | Indemnes: %d, Tues: %d, Graves: %d, Legers: %d\n",
+    printf("Annee %d : %d accidents | Indemnes: %d, Tues: %d, Graves: %d, Legers: %d, Inconnu: %d\n",
            annee,
            tab[index].nb_accident,
            tab[index].severite.indemme,
            tab[index].severite.tues,
            tab[index].severite.blesses_graves,
-           tab[index].severite.blesses_legers);
+           tab[index].severite.blesses_legers,
+           tab[index].severite.inconnu);
 }
