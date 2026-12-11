@@ -156,7 +156,7 @@ Accident_AVL *rotation_gauche(Accident_AVL *racine) {
     int equilibre_racine = racine->equilibre;
     int equilibre_pivot = pivot->equilibre;
     racine->equilibre = equilibre_racine - 1 - max(equilibre_pivot, 0);
-    pivot->equilibre = equilibre_pivot - 1 + min(racine->equilibre, 0);
+    pivot->equilibre = min(equilibre_racine - 2, min(equilibre_racine + equilibre_pivot - 2, equilibre_pivot - 1));
 
     return pivot;
 }
@@ -170,7 +170,7 @@ Accident_AVL *rotation_droite(Accident_AVL *racine) {
     int equilibre_racine = racine->equilibre;
     int equilibre_pivot = pivot->equilibre;
     racine->equilibre = equilibre_racine + 1 - min(equilibre_pivot, 0);
-    pivot->equilibre = equilibre_pivot + 1 + max(racine->equilibre, 0);
+    pivot->equilibre = max(equilibre_racine + 2, max(equilibre_racine + equilibre_pivot + 2, equilibre_pivot + 1));
 
     return pivot;
 }
