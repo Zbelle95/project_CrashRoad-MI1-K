@@ -55,7 +55,7 @@ void afficher_genre(int genre) {
             printf("Femme");
             break;
         default:
-            printf("Inconnu");
+            printf("Sexe Inconnu");
             break;
     }
 }
@@ -80,15 +80,17 @@ void afficher_gravite(int gravite) {
     }
 }
 
-void afficher_details_accident(Accident_AVL *accident) {
+void afficher_details_accident (Accident_AVL *accident) {
+
     if (accident == NULL) {
         printf("Aucun accident trouve pour cette annee et cet ID.\n");
         return;
     }
 
-    printf("\n=== DETAILS DE L'ACCIDENT (Cle : %ld) ===\n", accident->IDdate);
+    printf("\n\n========== DETAILS DE L'ACCIDENT (Cle : %ld) ==========\n", accident->IDdate);
 
     Vehicule *vehicule = accident->vehicules;
+
     if (vehicule == NULL) {
         printf("Aucun vehicule enregistre pour cet accident.\n");
         return;
@@ -100,19 +102,23 @@ void afficher_details_accident(Accident_AVL *accident) {
         printf("\n");
 
         Victime *victime = vehicule->victime;
+
         while (victime != NULL) {
-            printf("  - ");
+            printf("  -> ");
             afficher_type_usager(victime->type);
             printf(" | ");
             afficher_genre(victime->genre);
+
             if (victime->age == -1) {
                 printf(" | Age : Non renseigne");
-            } else {
+            } 
+            else {
                 printf(" | Age : %d ans", victime->age);
             }
+
             printf(" | Gravite : ");
             afficher_gravite(victime->gravite);
-            printf("\n");
+            printf("\n\n");
 
             victime = victime->suivant;
         }
@@ -120,7 +126,8 @@ void afficher_details_accident(Accident_AVL *accident) {
     }
 }
 
-void menu_utilisateur_CH(Accident_AVL *arbre_accidents) {
+void menu_utilisateur_CH (Accident_AVL *arbre_accidents) {
+
     if (arbre_accidents == NULL) {
         printf("Aucune donnee d'accident n'a ete chargee.\n");
         return;
@@ -130,18 +137,44 @@ void menu_utilisateur_CH(Accident_AVL *arbre_accidents) {
     long accident_ID = 0;
 
     while (annee != 0) {
-        printf("\n--- RECHERCHE CRASH_DATA ---\n");
+
+        printf("\n========== RECHERCHE D'ACCIDENT ==========\n\n");
         printf("Entrez l'annee de l'accident (ou 0 pour quitter) : ");
-        while (scanf("%d", &annee) != 1) {
-            printf("Saisie invalide. Entrez une annee : ");
-            while (getchar() != '\n');
+
+        int valide = 0;
+
+        while (!valide) {
+
+            if (scanf("%d", &annee) != 1) {
+                printf("Saisie invalide. Entrez une annee : ");
+                while (getchar() != '\n');
+            } 
+            else if (getchar() != '\n') {
+                printf("Saisie invalide (pas de lettres). Entrez une annee : ");
+                while (getchar() != '\n');
+            } 
+            else {
+                valide = 1;
+            }
         }
 
         if (annee != 0) {
             printf("Entrez l'ID de l'accident (collision_id) : ");
-            while (scanf("%ld", &accident_ID) != 1) {
-                printf("Saisie invalide. Entrez un ID : ");
-                while (getchar() != '\n');
+
+            valide = 0;
+            while (!valide) {
+
+                if (scanf("%ld", &accident_ID) != 1) {
+                    printf("Saisie invalide. Entrez un ID : ");
+                    while (getchar() != '\n');
+                } 
+                else if (getchar() != '\n') {
+                    printf("Saisie invalide (pas de lettres). Entrez un ID : ");
+                    while (getchar() != '\n');
+                } 
+                else {
+                    valide = 1;
+                }
             }
 
             long cle = cleAVL(annee, accident_ID);

@@ -3,16 +3,23 @@
 #include <stdio.h>
 
 // Lit un entier au clavier 
-int lire_choix (void) {
+int lire_choix () {
 
     int choix;
 
-    while (scanf("%d", &choix) != 1) {
-        printf("Saisie invalide. Entrez un nombre : ");
-        while (getchar() != '\n');
+    while (1) {
+        if (scanf("%d", &choix) != 1) {
+            printf("Saisie invalide. Entrez un nombre : ");
+            while (getchar() != '\n');
+        } 
+        else if (getchar() != '\n') {
+            printf("Saisie invalide (pas de lettres apres le nombre). Entrez un nombre : ");
+            while (getchar() != '\n');
+        } 
+        else {
+            return choix;
+        }
     }
-
-    return choix;
 }
 
 //Affiche une barre horizontale de 
@@ -25,6 +32,7 @@ void afficher_barre (int longueur) {
 
 //Affiche la double pyramide Hommes / Femmes 
 //filtre_place : 0 = Tous, 1 = Conducteurs, 2 = Passagers, 3 = Pietons
+
 void afficher_pyramide_comparative (AgeData *liste_age, int filtre_place) {
 
     int total_global = calculer_total_filtre(liste_age, 0, filtre_place);
@@ -67,9 +75,14 @@ void afficher_pyramide_comparative (AgeData *liste_age, int filtre_place) {
         }
 
         afficher_barre(barre_h);
-        printf(" | %d ans | ", c->age);
+        printf(" | %3d ans | ", c->age);
         afficher_barre(barre_f);
-        printf(" (H: %f pourcent | F: %f pourcent)\n", pct_h, pct_f);
+
+        for (int i = 0; i < 25 - barre_f; i++) {
+            printf(" ");
+        }
+
+        printf(" H: %f %% | F: %f %%\n", pct_h, pct_f);
     }
 }
 
@@ -108,7 +121,7 @@ void afficher_pyramide_filtree (AgeData *liste_age, int filtre_genre, int filtre
             barre = (int)(pct * 35 / max_pct); //produit en croix pour la taille
         }
 
-        printf("%d ans | %f pourcent | ", c->age, pct);
+        printf("%3d ans | %f %% | ", c->age, pct);
         afficher_barre(barre);
         printf("\n");
     }

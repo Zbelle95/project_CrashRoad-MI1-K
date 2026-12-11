@@ -6,20 +6,12 @@ SRC = main.c \
       AGE_DATA/Source/AD_stats.c AGE_DATA/Source/AD_lecture_csv.c AGE_DATA/Source/AD_menu_utilisateur.c \
       CRASH_DATA/Source/CH_stats.c CRASH_DATA/Source/CH_lecture_csv.c CRASH_DATA/Source/CH_menu_utilisateur.c
 
-OBJ = $(SRC:.c=.o)
-HEADERS = $(wildcard */Sommaire/*.h)
-
 all: crashTech
 
-crashTech: $(OBJ)
-	$(CC) $(CFLAGS) $(OBJ) -o crashTech
-
-%.o: %.c $(HEADERS)
-	$(CC) $(CFLAGS) -c $< -o $@
+crashTech: $(SRC)
+	$(CC) $(CFLAGS) $(SRC) -o crashTech
 
 clean:
-	rm -f $(OBJ) crashTech crashTech.exe
+	rm -f crashTech crashTech.exe
 
 re: clean all
-
-.PHONY: all clean re
