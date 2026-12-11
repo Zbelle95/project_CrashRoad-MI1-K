@@ -1,4 +1,3 @@
-// On ne laisse pas sa session ouverte (Kilian)
 #include <stdio.h>
 #include <string.h>
 #include "YD_stats.h"
